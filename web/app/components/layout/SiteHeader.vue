@@ -75,6 +75,17 @@
         :title="t('header.repository')"
       />
       <v-btn
+        variant="text"
+        class="header-author"
+        :href="SITE.website"
+        target="_blank"
+        rel="noopener"
+        :aria-label="t('header.authorSite')"
+        :title="t('header.authorSite')"
+      >
+        {{ t('header.author') }}
+      </v-btn>
+      <v-btn
         icon="mdi-linkedin"
         variant="text"
         :href="SITE.author"

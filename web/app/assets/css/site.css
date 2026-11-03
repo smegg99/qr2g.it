@@ -112,6 +112,8 @@ body { margin: 0; }
 .header-sep { width: 1px; height: 16px; margin-inline: 4px; background: rgb(var(--v-theme-line)); }
 .header-keys .v-btn--active { color: rgb(var(--v-theme-accent)); }
 .header-keys .header-lang { padding-top: 1px; font-size: 12px; font-weight: 700; letter-spacing: 0; }
+/* The author key is the one text key wider than a square: it fits its handle. */
+.header-keys .header-author { width: auto; padding: 1px 6px 0; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .v-theme--light .header-brand img,
 .v-theme--light .home-logo { filter: invert(1); }
 
