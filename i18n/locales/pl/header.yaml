@@ -25,9 +25,6 @@ links:
 contact:
   value: "Kontakt"
   description: "Header link to the contact page"
-author:
-  value: smegg99
-  description: Visible text of the header key that links to the author's personal site
 authorSite:
   value: "Strona smegg99, smegg.me"
-  description: Accessible name and tooltip of the header key that links to the author's personal site
+  description: Accessible name and tooltip of the header logo key that links to the author's personal site
