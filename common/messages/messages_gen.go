@@ -83,11 +83,12 @@ func CliColumnSlug(l *i18n.Localizer) string {
 	return plain(l, "cli.column.slug")
 }
 
-// CliDefaultConfig Shown after a default config is written
+// CliDefaultConfigParams are the placeholders of cli.defaultConfig.
 type CliDefaultConfigParams struct {
 	Path string
 }
 
+// CliDefaultConfig Shown after a default config is written
 func CliDefaultConfig(l *i18n.Localizer, p CliDefaultConfigParams) string {
 	data := map[string]any{
 		"Path": p.Path,
@@ -105,11 +106,12 @@ func CliModerateList(l *i18n.Localizer) string {
 	return plain(l, "cli.moderate.list")
 }
 
-// CliModerateMissing Error for an unknown slug
+// CliModerateMissingParams are the placeholders of cli.moderate.missing.
 type CliModerateMissingParams struct {
 	Slug string
 }
 
+// CliModerateMissing Error for an unknown slug
 func CliModerateMissing(l *i18n.Localizer, p CliModerateMissingParams) string {
 	data := map[string]any{
 		"Slug": p.Slug,
@@ -117,11 +119,12 @@ func CliModerateMissing(l *i18n.Localizer, p CliModerateMissingParams) string {
 	return withData(l, "cli.moderate.missing", data)
 }
 
-// CliModerateNotSlug Usage error for an invalid slug
+// CliModerateNotSlugParams are the placeholders of cli.moderate.notSlug.
 type CliModerateNotSlugParams struct {
 	Value string
 }
 
+// CliModerateNotSlug Usage error for an invalid slug
 func CliModerateNotSlug(l *i18n.Localizer, p CliModerateNotSlugParams) string {
 	data := map[string]any{
 		"Value": p.Value,
@@ -174,11 +177,12 @@ func CliTokenList(l *i18n.Localizer) string {
 	return plain(l, "cli.token.list")
 }
 
-// CliTokenMissing Error when revoking an unknown token
+// CliTokenMissingParams are the placeholders of cli.token.missing.
 type CliTokenMissingParams struct {
 	Id string
 }
 
+// CliTokenMissing Error when revoking an unknown token
 func CliTokenMissing(l *i18n.Localizer, p CliTokenMissingParams) string {
 	data := map[string]any{
 		"Id": p.Id,
@@ -211,11 +215,12 @@ func PageDescription(l *i18n.Localizer) string {
 	return plain(l, "page.description")
 }
 
-// TopChartLabel Accessible name of a sparkline; name is owner/name
+// TopChartLabelParams are the placeholders of top.chartLabel.
 type TopChartLabelParams struct {
 	Name string
 }
 
+// TopChartLabel Accessible name of a sparkline; name is owner/name
 func TopChartLabel(l *i18n.Localizer, p TopChartLabelParams) string {
 	data := map[string]any{
 		"Name": p.Name,
@@ -223,11 +228,12 @@ func TopChartLabel(l *i18n.Localizer, p TopChartLabelParams) string {
 	return withData(l, "top.chartLabel", data)
 }
 
-// TopClicks Clicks on one day in the sparkline tooltip; n is a formatted number
+// TopClicksParams are the placeholders of top.clicks.
 type TopClicksParams struct {
 	N int
 }
 
+// TopClicks Clicks on one day in the sparkline tooltip; n is a formatted number
 func TopClicks(l *i18n.Localizer, p TopClicksParams) string {
 	data := map[string]any{
 		"N": p.N,
@@ -240,12 +246,13 @@ func TopCopy(l *i18n.Localizer) string {
 	return plain(l, "top.copy")
 }
 
-// TopCoverage One-line caption of the coverage bar; total is a compact number such as 276M
+// TopCoverageParams are the placeholders of top.coverage.
 type TopCoverageParams struct {
 	Mapped string
 	Total  string
 }
 
+// TopCoverage One-line caption of the coverage bar; total is a compact number such as 276M
 func TopCoverage(l *i18n.Localizer, p TopCoverageParams) string {
 	data := map[string]any{
 		"Mapped": p.Mapped,
@@ -264,11 +271,12 @@ func TopLast(l *i18n.Localizer) string {
 	return plain(l, "top.last")
 }
 
-// TopMapped Coverage caption while the GitHub total is unknown; mapped is a formatted number
+// TopMappedParams are the placeholders of top.mapped.
 type TopMappedParams struct {
 	Mapped string
 }
 
+// TopMapped Coverage caption while the GitHub total is unknown; mapped is a formatted number
 func TopMapped(l *i18n.Localizer, p TopMappedParams) string {
 	data := map[string]any{
 		"Mapped": p.Mapped,
@@ -296,11 +304,12 @@ func TopNow(l *i18n.Localizer) string {
 	return plain(l, "top.now")
 }
 
-// TopPeak Busiest day of the chart; n is a formatted number
+// TopPeakParams are the placeholders of top.peak.
 type TopPeakParams struct {
 	N string
 }
 
+// TopPeak Busiest day of the chart; n is a formatted number
 func TopPeak(l *i18n.Localizer, p TopPeakParams) string {
 	data := map[string]any{
 		"N": p.N,

@@ -32,7 +32,7 @@ require (
 	github.com/pelletier/go-toml/v2 v2.3.1 // indirect
 	github.com/protocolbuffers/txtpbfmt v0.0.0-20260420112717-c39628bde8b5 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
-	github.com/smegg99/s99locale v1.0.0 // indirect
+	github.com/smegg99/s99locale v1.1.3 // indirect
 	github.com/smegg99/s99logger v1.1.0 // indirect
 	github.com/smegg99/s99term v1.0.0 // indirect
 	github.com/spf13/cobra v1.10.2 // indirect
