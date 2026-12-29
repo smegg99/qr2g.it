@@ -10,13 +10,26 @@ interface StorageKeys {
   paint: string
 }
 
-// Serialized into the document head so it runs before the page is painted.
-export function restoreTheme(grounds: Grounds, keys: StorageKeys) {
+interface Locales {
+  generated: string
+  browser: string
+}
+
+// Serialized into the document head so it runs before the page is painted. The
+// page is generated in one language and in the palette's own accent, so it stays
+// hidden (site.css) until repaintPage or, for a visitor whose colours are not saved
+// or who reads another language, Nuxt has put it right.
+export function restoreTheme(grounds: Grounds, keys: StorageKeys, locales: Locales) {
   let mode = 'auto'
+  let language = locales.browser
   try {
     const prefix = `${keys.settings}=`
     const cookie = document.cookie.split('; ').find(value => value.startsWith(prefix))
-    if (cookie) mode = JSON.parse(decodeURIComponent(cookie.slice(prefix.length))).themeMode
+    if (cookie) {
+      const settings = JSON.parse(decodeURIComponent(cookie.slice(prefix.length)))
+      mode = settings.themeMode
+      language = settings.language ?? language
+    }
   }
   catch {
     // Invalid preferences use the system theme.
@@ -24,12 +37,14 @@ export function restoreTheme(grounds: Grounds, keys: StorageKeys) {
 
   const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
   let colors = grounds
+  let painted = false
   try {
     const saved = JSON.parse(localStorage.getItem(keys.paint) || 'null')
     if (saved?.seed === localStorage.getItem(keys.accent)
       && /^#[0-9a-f]{6}$/i.test(saved.light)
       && /^#[0-9a-f]{6}$/i.test(saved.dark)) {
       colors = saved
+      painted = Boolean(saved.styles)
     }
   }
   catch {
@@ -38,6 +53,7 @@ export function restoreTheme(grounds: Grounds, keys: StorageKeys) {
 
   document.documentElement.style.backgroundColor = dark ? colors.dark : colors.light
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+  document.documentElement.dataset.starting = painted && language === locales.generated ? 'paint' : 'nuxt'
 }
 
 // Serialized to the end of the body. The page is generated light and in the
@@ -54,4 +70,5 @@ export function repaintPage(keys: Pick<StorageKeys, 'accent' | 'paint'>) {
   catch {
     // The generated colours stay until Nuxt starts.
   }
+  if (document.documentElement.dataset.starting === 'paint') delete document.documentElement.dataset.starting
 }

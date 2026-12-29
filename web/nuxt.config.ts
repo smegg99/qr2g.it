@@ -7,6 +7,7 @@ import svgLoader from 'vite-svg-loader'
 import { BRAND } from './app/theme/brand'
 import { repaintPage, restoreTheme } from './app/theme/bootstrap'
 import { ACCENT_KEY, PAINT_KEY } from './app/theme/visitor'
+import { browserLocale, DEFAULT_LOCALE, LOCALE_CODES } from './app/types/locale'
 
 const version = readFileSync(fileURLToPath(new URL('../VERSION', import.meta.url)), 'utf8').trim()
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('VERSION must contain MAJOR.MINOR.PATCH')
@@ -35,7 +36,7 @@ export default defineNuxtConfig({
       script: [{
         innerHTML: `(${restoreTheme.toString()})(${JSON.stringify(grounds)}, ${JSON.stringify({
           settings: 'qr2g.settings', accent: ACCENT_KEY, paint: PAINT_KEY,
-        })})`,
+        })}, { generated: '${DEFAULT_LOCALE}', browser: (${browserLocale.toString()})(${JSON.stringify(LOCALE_CODES)}, '${DEFAULT_LOCALE}') })`,
         tagPosition: 'head',
       }, {
         innerHTML: `(${repaintPage.toString()})(${JSON.stringify({ accent: ACCENT_KEY, paint: PAINT_KEY })})`,

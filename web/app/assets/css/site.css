@@ -291,6 +291,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid rgb(var(--v-theme-acc
 @media (hover: none) {
   .v-btn:hover > .v-btn__overlay { opacity: 0; }
 }
+/* Not this visitor's page yet (theme/bootstrap.ts). Shown after 4 s even if Nuxt never starts. Opacity keeps it focusable. */
+html[data-starting] body { animation: starting 4s step-end !important; }
+@keyframes starting { from, to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

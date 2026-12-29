@@ -4,17 +4,7 @@ import {
   DEFAULT_THEME_MODE,
   type ThemeMode,
 } from '~/types/config'
-import { DEFAULT_LOCALE, LOCALE_CODES, type LocaleCode } from '~/types/locale'
-
-/** The first supported browser language. */
-function browserLocale(): LocaleCode {
-  if (typeof navigator === 'undefined') return DEFAULT_LOCALE
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const code = tag.toLowerCase().split('-')[0] as LocaleCode
-    if (LOCALE_CODES.includes(code)) return code
-  }
-  return DEFAULT_LOCALE
-}
+import { browserLocale, DEFAULT_LOCALE, LOCALE_CODES, type LocaleCode } from '~/types/locale'
 
 interface SettingsState {
   themeMode: ThemeMode
@@ -28,7 +18,7 @@ export const useSettingsStore = defineStore('settings', {
     language: null,
   }),
   getters: {
-    locale: (state): LocaleCode => state.language ?? browserLocale(),
+    locale: (state): LocaleCode => state.language ?? browserLocale(LOCALE_CODES, DEFAULT_LOCALE),
   },
   actions: {
     setThemeMode(mode: ThemeMode) {
