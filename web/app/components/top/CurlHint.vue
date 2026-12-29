@@ -45,9 +45,12 @@ const { t } = useI18n()
 const headingId = useId()
 const { copied, copy } = useCopy()
 
+// The site's public address until the browser knows the one it is on.
+const origin = ref(String(useRuntimeConfig().public.shortBase))
+onMounted(() => (origin.value = window.location.origin))
 const base = computed(() => {
   const parsed = parseRepoInput(props.repository)
-  return `${window.location.origin}/${parsed ? `${parsed.owner}/${parsed.name}` : 'owner/repo'}`
+  return `${origin.value}/${parsed ? `${parsed.owner}/${parsed.name}` : 'owner/repo'}`
 })
 const command = computed(() => `curl "${base.value}?qr"`)
 </script>

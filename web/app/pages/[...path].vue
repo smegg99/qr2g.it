@@ -30,7 +30,10 @@ import { getLink } from '~/generated/api/sdk.gen'
 const SLUG = /^[1-9A-Z][0-9A-Z]{0,11}$/
 const { t } = useI18n()
 const route = useRoute()
-const state = ref<'missing' | 'unavailable' | 'removed' | 'checking'>('checking')
+// Generated once as /404 and sent for every such address, which it must start
+// from in the browser rather than put /404 in its place.
+if (import.meta.server) useNuxtApp().payload.path = undefined
+const state = ref<'missing' | 'unavailable' | 'removed' | 'checking'>('missing')
 
 const segment = computed(() => {
   const path = route.params.path
@@ -38,10 +41,8 @@ const segment = computed(() => {
 })
 
 onMounted(async () => {
-  if (!SLUG.test(segment.value)) {
-    state.value = 'missing'
-    return
-  }
+  if (!SLUG.test(segment.value)) return
+  state.value = 'checking'
   const { data } = await getLink({ path: { slug: segment.value } })
   if (!data) state.value = 'missing'
   else state.value = data.state === 'removed' ? 'removed' : data.state === 'active' ? 'missing' : 'unavailable'

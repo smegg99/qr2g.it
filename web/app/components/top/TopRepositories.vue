@@ -74,7 +74,8 @@ import Sparkline from './Sparkline.vue'
 
 const { t, d, locale } = useI18n()
 const headingId = useId()
-const query = useQuery(() => listTopRepositoriesQuery({ query: { limit: 3 } }))
+// Ranked when the page is read, not when it is generated.
+const query = useQuery(() => ({ ...listTopRepositoriesQuery({ query: { limit: 3 } }), enabled: import.meta.client }))
 const items = computed(() => query.data.value?.items ?? [])
 
 const owner = (full: string) => full.split('/')[0]

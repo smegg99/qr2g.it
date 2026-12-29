@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { restoreTheme } from '../app/theme/bootstrap.ts'
+import { repaintPage, restoreTheme } from '../app/theme/bootstrap.ts'
 
 const grounds = { light: '#eeeeee', dark: '#111111' }
 const keys = { settings: 'qr2g.settings', accent: 'qr2g.accent', paint: 'qr2g.paint' }
@@ -45,4 +45,28 @@ test('blocked storage still applies the system theme', () => {
     },
   })
   assert.deepEqual(paint({ dark: true, storage }), { backgroundColor: grounds.dark, colorScheme: 'dark' })
+})
+
+function repaint({ scheme = 'light', storage = {} } = {}) {
+  const sheet = { textContent: 'generated' }
+  const page = { classes: ['v-application', 'v-theme--light'] }
+  const classList = { replace: (from, to) => page.classes.splice(page.classes.indexOf(from), 1, to) }
+  runInNewContext(`(${repaintPage.toString()})(${JSON.stringify(keys)})`, {
+    document: {
+      documentElement: { style: { colorScheme: scheme } },
+      querySelectorAll: selector => selector === '.v-theme--light' ? [{ classList }] : [],
+      getElementById: id => id === 'vuetify-theme-stylesheet' ? sheet : null,
+    },
+    localStorage: { getItem: key => storage[key] ?? null },
+  })
+  return { theme: page.classes[1], styles: sheet.textContent }
+}
+
+test('the generated page takes the visitor theme and colours before Nuxt starts', () => {
+  assert.deepEqual(repaint(), { theme: 'v-theme--light', styles: 'generated' })
+  const storage = { [keys.paint]: JSON.stringify({ seed: '12345678', styles: 'saved' }), [keys.accent]: '12345678' }
+  assert.deepEqual(repaint({ scheme: 'dark', storage }), { theme: 'v-theme--dark', styles: 'saved' })
+  storage[keys.accent] = '87654321'
+  assert.deepEqual(repaint({ scheme: 'dark', storage }), { theme: 'v-theme--dark', styles: 'generated' })
+  assert.equal(repaint({ storage: { [keys.paint]: 'broken' } }).styles, 'generated')
 })

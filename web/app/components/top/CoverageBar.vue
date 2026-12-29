@@ -41,7 +41,8 @@ import { useQuery } from '@pinia/colada'
 import { getCoverageQuery } from '~/generated/api/@pinia/colada.gen'
 
 const { t, n } = useI18n()
-const query = useQuery(() => getCoverageQuery())
+// Counted when the page is read, not when it is generated.
+const query = useQuery(() => ({ ...getCoverageQuery(), enabled: import.meta.client }))
 const data = computed(() => query.data.value)
 const share = computed(() => (data.value?.publicRepositories ? Math.min(1, data.value.mapped / data.value.publicRepositories) : 0))
 const text = computed(() => {

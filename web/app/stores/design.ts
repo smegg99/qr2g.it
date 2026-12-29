@@ -1,6 +1,6 @@
 // app/stores/design.ts
 // Export appearance on this device. Separate from site appearance and from shared repository policy.
-import { defineStore } from 'pinia'
+import { defineStore, skipHydrate } from 'pinia'
 import { DEFAULT_DESIGN, designFromObject, type Design } from '~/utils/design'
 import { readStorage, writeStorage } from '~/utils/storage'
 
@@ -24,5 +24,6 @@ export const useDesignStore = defineStore('design', () => {
     design.value = { ...next }
   }
 
-  return { design, apply }
+  // The generated page's default never replaces what this device saved.
+  return { design: skipHydrate(design), apply }
 })

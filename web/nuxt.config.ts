@@ -5,7 +5,7 @@ import { palette } from '@smegg99/s99ab/theme'
 import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 import svgLoader from 'vite-svg-loader'
 import { BRAND } from './app/theme/brand'
-import { restoreTheme } from './app/theme/bootstrap'
+import { repaintPage, restoreTheme } from './app/theme/bootstrap'
 import { ACCENT_KEY, PAINT_KEY } from './app/theme/visitor'
 
 const version = readFileSync(fileURLToPath(new URL('../VERSION', import.meta.url)), 'utf8').trim()
@@ -22,14 +22,13 @@ const grounds = {
 export default defineNuxtConfig({
   extends: ['@smegg99/s99ab'],
   modules: ['@nuxtjs/i18n', '@pinia/nuxt', 'pinia-plugin-persistedstate/nuxt', '@nuxt/eslint'],
-  ssr: false,
   devtools: { enabled: false },
   app: {
     pageTransition: false,
     head: {
-      title: 'qr2g.it',
       meta: [
-        { name: 'description', content: 'Permanent, QR-friendly short links for public GitHub repositories.' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'qr2g.it' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
@@ -38,16 +37,33 @@ export default defineNuxtConfig({
           settings: 'qr2g.settings', accent: ACCENT_KEY, paint: PAINT_KEY,
         })})`,
         tagPosition: 'head',
+      }, {
+        innerHTML: `(${repaintPage.toString()})(${JSON.stringify({ accent: ACCENT_KEY, paint: PAINT_KEY })})`,
+        tagPosition: 'bodyClose',
       }],
     },
   },
   css: ['~/assets/css/site.css'],
   runtimeConfig: { public: { apiBase: '/api/v1', shortBase: 'https://qr2g.it', turnstileSiteKey: siteKey, version } },
-  build: { transpile: ['vuetify', '@smegg99/s99ab'] },
+  build: { transpile: ['vuetify', '@smegg99/s99ab', '@material/material-color-utilities'] },
   devServer: { host: '127.0.0.1', port: 5173 },
   features: { inlineStyles: false },
+  // Everything a page needs is in its HTML, so there is no payload to fetch.
+  experimental: { payloadExtraction: false },
   compatibilityDate: '2026-10-26',
-  nitro: { compressPublicAssets: true, prerender: { routes: ['/docs'] } },
+  // Every page as <path>.html, which the server sends for /<path>
+  // (api/v1/pages.go). /404 is what it answers a missing link or page with;
+  // Nuxt's own fallbacks are empty shells.
+  nitro: {
+    compressPublicAssets: true,
+    prerender: {
+      autoSubfolderIndex: false,
+      crawlLinks: false,
+      failOnError: true,
+      routes: ['/', '/docs', '/404'],
+      ignore: ['/200.html', '/404.html'],
+    },
+  },
   vite: {
     plugins: [
       vuetify({ autoImport: true, styles: { configFile: 'assets/css/vuetify.scss' } }),
@@ -58,6 +74,13 @@ export default defineNuxtConfig({
   },
   // Preserve the shared theme's nested calc() values; cssnano's calc parser rejects them.
   postcss: { plugins: { cssnano: { preset: ['default', { calc: false }] } } },
+  hooks: {
+    // The site has no accounts. On a generated page the layer's session plugin
+    // would hold the start back for an answer from Kratos.
+    'app:resolve'(app) {
+      app.plugins = app.plugins.filter(plugin => !plugin.src.includes('/@smegg99/s99ab/web/plugins/session'))
+    },
+  },
   eslint: { config: { stylistic: true } },
   i18n: {
     strategy: 'no_prefix',

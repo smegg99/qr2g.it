@@ -207,5 +207,5 @@ import { CURL, DESIGN_LINK_EXAMPLE } from '~/content/curl'
 const { t } = useI18n()
 const sections = ['short', 'text', 'lookup', 'inspect', 'resolve', 'create', 'automation', 'batch', 'assets', 'explore', 'prefill', 'limits', 'statuses'] as const
 const statuses = ['200', '201', '302', '400', '401', '403', '404', '410', '429', '503'] as const
-useSeoMeta({ title: () => `${t('docs.title')} | qr2g.it`, description: () => t('docs.intro') })
+usePageSeo(() => ({ title: `${t('docs.title')} | qr2g.it`, description: t('docs.intro') }))
 </script>

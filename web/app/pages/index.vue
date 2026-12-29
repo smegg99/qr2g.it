@@ -2,16 +2,18 @@
 <template>
   <div class="home-page site-width">
     <!-- The open repository's stack colours behind the page; outside the content so it fades with the backdrop. -->
-    <Teleport to="#main">
-      <Transition name="glow">
-        <div
-          v-if="glow.length"
-          class="glow"
-          :style="glowStyle"
-          aria-hidden="true"
-        />
-      </Transition>
-    </Teleport>
+    <ClientOnly>
+      <Teleport to="#main">
+        <Transition name="glow">
+          <div
+            v-if="glow.length"
+            class="glow"
+            :style="glowStyle"
+            aria-hidden="true"
+          />
+        </Transition>
+      </Teleport>
+    </ClientOnly>
     <Transition
       name="swap"
       mode="out-in"
@@ -62,7 +64,7 @@ const SPOTS = ['12% 18%', '88% 26%', '50% 96%']
 const glowStyle = computed(() => ({
   background: glow.value.map((color, i) => `radial-gradient(circle at ${SPOTS[i]}, ${color} 0, transparent 42%)`).join(', '),
 }))
-useSeoMeta({ title: () => t('home.metaTitle'), description: () => t('app.tagline') })
+usePageSeo(() => ({ title: t('home.metaTitle'), description: t('app.tagline') }))
 </script>
 
 <style scoped>

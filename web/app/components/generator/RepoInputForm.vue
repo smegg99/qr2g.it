@@ -95,6 +95,11 @@ function onSubmit() {
 
 defineExpose({ focus: () => inputEl.value?.focus() })
 
+// The form is readable before Nuxt starts, which would clear what was typed meanwhile.
+onBeforeMount(() => {
+  const typed = (document.getElementById('repository-input') as HTMLInputElement | null)?.value
+  if (typed && !props.modelValue) emit('update:modelValue', typed)
+})
 onMounted(() => {
   if (props.autofocus) inputEl.value?.focus()
 })

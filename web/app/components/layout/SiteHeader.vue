@@ -45,7 +45,7 @@
         :title="t('header.language')"
         @click="cycleLocale"
       >
-        {{ settings.language === 'en' ? 'EN' : 'PL' }}
+        {{ locale === 'en' ? 'EN' : 'PL' }}
       </v-btn>
       <v-btn
         :icon="themeIcon"
@@ -103,22 +103,25 @@
 import AuthorMark from '~/assets/smegg99-mark.svg?skipsvgo'
 import { SITE } from '~/content/site'
 import { useSettingsStore } from '~/stores/settings'
-import { THEME_MODES } from '~/types/config'
+import { DEFAULT_THEME_MODE, THEME_MODES } from '~/types/config'
 import { LOCALE_CODES } from '~/types/locale'
 import ContactDialog from './ContactDialog.vue'
 import HelpDialog from './HelpDialog.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const settings = useSettingsStore()
 const helpOpen = ref(false)
 const contactOpen = ref(false)
-const themeIcon = computed(() => ({ auto: 'mdi-theme-light-dark', light: 'mdi-white-balance-sunny', dark: 'mdi-moon-waning-crescent' })[settings.themeMode])
-const themeLabel = computed(() => `${t('header.theme')}: ${t(`settings.theme.${settings.themeMode}`)}`)
+// The generated page shows the default until this visitor's choice is known.
+const mode = ref(DEFAULT_THEME_MODE)
+onMounted(() => watchEffect(() => (mode.value = settings.themeMode)))
+const themeIcon = computed(() => ({ auto: 'mdi-theme-light-dark', light: 'mdi-white-balance-sunny', dark: 'mdi-moon-waning-crescent' })[mode.value])
+const themeLabel = computed(() => `${t('header.theme')}: ${t(`settings.theme.${mode.value}`)}`)
 function cycleTheme() {
   settings.setThemeMode(THEME_MODES[(THEME_MODES.indexOf(settings.themeMode) + 1) % THEME_MODES.length] ?? 'auto')
 }
 function cycleLocale() {
-  settings.setLanguage(LOCALE_CODES[(LOCALE_CODES.indexOf(settings.language) + 1) % LOCALE_CODES.length] ?? 'en')
+  settings.setLanguage(LOCALE_CODES[(LOCALE_CODES.indexOf(settings.locale) + 1) % LOCALE_CODES.length] ?? 'en')
 }
 </script>

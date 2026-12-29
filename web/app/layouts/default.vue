@@ -8,7 +8,9 @@
     >{{ t('header.skip') }}</a>
     <SiteHeader />
     <ScrollRail />
-    <UiToastHost />
+    <ClientOnly>
+      <UiToastHost />
+    </ClientOnly>
     <v-main
       id="main"
       tabindex="-1"
