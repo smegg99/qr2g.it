@@ -33,7 +33,6 @@ const (
 	KeyCliTokenQuotaFlag   = "cli.token.quotaFlag"
 	KeyCliTokenRevoke      = "cli.token.revoke"
 	KeyCliTokenShort       = "cli.token.short"
-	KeyPageDescription     = "page.description"
 	KeyTopChartLabel       = "top.chartLabel"
 	KeyTopClicks           = "top.clicks"
 	KeyTopCopy             = "top.copy"

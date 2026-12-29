@@ -210,11 +210,6 @@ func CliTokenShort(l *i18n.Localizer) string {
 	return plain(l, "cli.token.short")
 }
 
-// PageDescription Description meta of server-rendered pages
-func PageDescription(l *i18n.Localizer) string {
-	return plain(l, "page.description")
-}
-
 // TopChartLabelParams are the placeholders of top.chartLabel.
 type TopChartLabelParams struct {
 	Name string

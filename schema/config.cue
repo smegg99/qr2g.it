@@ -13,7 +13,6 @@ package schema
 	contact:     #ContactConfig
 	ratelimit:   #RateLimitConfig
 	logger:      #LoggerConfig
-	preferences: #Preferences
 }
 
 #TrustedProxyMode: "cloudflare" | "none" | "all"
@@ -103,12 +102,6 @@ package schema
 	github_per_sec:     int & >0 | *10  @go(GithubPerSec)
 	github_burst:       int & >0 | *20  @go(GithubBurst)
 	cleanup_seconds:    int & >0 | *600 @go(CleanupSeconds)
-}
-
-#LocaleCode: "en" | "pl"
-
-#Preferences: {
-	language: #LocaleCode | *"en"
 }
 
 #LoggerConfig: {

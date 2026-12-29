@@ -18,13 +18,6 @@ func SetConfig(c Config) error {
 	return patchFromStruct(c)
 }
 
-// SetPreferences updates only the preferences section.
-func SetPreferences(p Preferences) error {
-	return patchFromStruct(struct {
-		Preferences Preferences `json:"preferences"`
-	}{Preferences: p})
-}
-
 // SetLoggerConfig updates only the logger section.
 func SetLoggerConfig(lc LoggerConfig) error {
 	return patchFromStruct(struct {

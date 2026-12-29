@@ -22,8 +22,6 @@ type Config struct {
 	Ratelimit RateLimitConfig `json:"ratelimit"`
 
 	Logger LoggerConfig `json:"logger"`
-
-	Preferences Preferences `json:"preferences"`
 }
 
 type ServerConfig struct {
@@ -180,12 +178,6 @@ type LoggerConfig struct {
 	FrontendConsoleLog bool `json:"frontend_console_log"`
 }
 
-type Preferences struct {
-	Language string `json:"language"`
-}
-
 type TrustedProxyMode string
 
 type GinMode string
-
-type LocaleCode string
