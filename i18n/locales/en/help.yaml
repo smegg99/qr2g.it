@@ -37,3 +37,6 @@ privacy:
   note:
     value: No account is required. Your IP is used for rate limits and request logs. Cloudflare Turnstile verifies link submissions.
     description: Text shown in help / privacy / note
+  statistics:
+    value: Visits and some clicks are counted with Umami on the same server, without cookies.
+    description: Text shown in help / privacy / statistics, when the site counts visits

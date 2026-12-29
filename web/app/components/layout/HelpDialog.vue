@@ -44,7 +44,7 @@
         />
         <HelpSection
           :title="t('help.privacy.title')"
-          :items="[t('help.privacy.note')]"
+          :items="config.public.analytics ? [t('help.privacy.note'), t('help.privacy.statistics')] : [t('help.privacy.note')]"
         />
       </div>
     </Pane>

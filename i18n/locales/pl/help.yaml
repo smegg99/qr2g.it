@@ -37,3 +37,6 @@ privacy:
   note:
     value: Nie trzeba zakładać konta. Adres IP jest używany do limitów żądań i logów. Cloudflare Turnstile weryfikuje przesyłane linki.
     description: Text shown in help / privacy / note
+  statistics:
+    value: Odwiedziny i niektóre kliknięcia zlicza Umami na tym samym serwerze, bez plików cookie.
+    description: Text shown in help / privacy / statistics, when the site counts visits
