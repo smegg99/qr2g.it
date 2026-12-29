@@ -3,6 +3,7 @@ package turnstile
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -82,5 +83,32 @@ func TestVerifyRejectsStrictMismatchForRealSecret(t *testing.T) {
 	err := v.Verify(context.Background(), "real-token", "127.0.0.1", ActionCreateLink)
 	if !errors.Is(err, ErrVerifyFailed) {
 		t.Fatalf("Verify() error = %v, want %v", err, ErrVerifyFailed)
+	}
+}
+
+func TestClientConnectsOverIPv4Only(t *testing.T) {
+	answer := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
+	client := newClient(time.Second)
+
+	v4 := httptest.NewServer(answer)
+	t.Cleanup(v4.Close)
+	resp, err := client.Get(v4.URL)
+	if err != nil {
+		t.Fatalf("IPv4: %v", err)
+	}
+	_ = resp.Body.Close()
+
+	listener, err := net.Listen("tcp6", "[::1]:0")
+	if err != nil {
+		t.Skipf("no IPv6 here: %v", err)
+	}
+	v6 := httptest.NewUnstartedServer(answer)
+	_ = v6.Listener.Close()
+	v6.Listener = listener
+	v6.Start()
+	t.Cleanup(v6.Close)
+	if resp, err := client.Get(v6.URL); err == nil {
+		_ = resp.Body.Close()
+		t.Fatal("the client connected over IPv6")
 	}
 }

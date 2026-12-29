@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -49,7 +50,7 @@ func Initialize() error {
 			expectedHostname: strings.TrimSpace(cfg.ExpectedHostname),
 			enabled:          cfg.Enabled,
 			requestTimeout:   timeout,
-			hc:               &http.Client{Timeout: timeout},
+			hc:               newClient(timeout),
 		}
 		if !instance.IsEnabled() {
 			logger.Warn().Msg("turnstile disabled")
@@ -58,6 +59,17 @@ func Initialize() error {
 		}
 	})
 	return initErr
+}
+
+// newClient makes a client that connects over IPv4 only. Cloudflare answers 403 to the IPv6 address
+// of the server.
+func newClient(timeout time.Duration) *http.Client {
+	dialer := &net.Dialer{Timeout: timeout}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.DialContext = func(ctx context.Context, _, address string) (net.Conn, error) {
+		return dialer.DialContext(ctx, "tcp4", address)
+	}
+	return &http.Client{Timeout: timeout, Transport: transport}
 }
 
 // Get returns the global Verifier. Panics if Initialize has not run.
