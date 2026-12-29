@@ -15,7 +15,8 @@
   },
   "require_env": [
     "TURNSTILE_SECRET_KEY",
-    "TURNSTILE_SITE_KEY"
+    "TURNSTILE_SITE_KEY",
+    "NUXT_PUBLIC_UMAMI_WEBSITE_ID"
   ],
   "check": {
     "port": 9260,

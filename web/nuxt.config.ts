@@ -15,6 +15,12 @@ const localeFiles = readdirSync(fileURLToPath(new URL('./i18n/generated/en', imp
   .filter(file => file.endsWith('.json')).sort()
 const isDev = process.argv.includes('dev')
 const siteKey = process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || (isDev ? '1x00000000000000000000AA' : '')
+// Umami's tracker, which the reverse proxy passes on from this address. Without an id there is no tag at all.
+// app/plugins/umami.client.ts sends the pageviews.
+const umamiId = process.env.NUXT_PUBLIC_UMAMI_WEBSITE_ID
+const tracker = umamiId
+  ? [{ 'src': '/s.js', 'defer': true, 'data-website-id': umamiId, 'data-auto-pageview': 'false', 'data-performance': 'true' }]
+  : []
 const grounds = {
   dark: palette({ name: BRAND.palette, dark: true, chroma: BRAND.chroma }).bg,
   light: palette({ name: BRAND.palette, dark: false, chroma: BRAND.chroma }).bg,
@@ -41,11 +47,11 @@ export default defineNuxtConfig({
       }, {
         innerHTML: `(${repaintPage.toString()})(${JSON.stringify({ accent: ACCENT_KEY, paint: PAINT_KEY })})`,
         tagPosition: 'bodyClose',
-      }],
+      }, ...tracker],
     },
   },
   css: ['~/assets/css/site.css'],
-  runtimeConfig: { public: { apiBase: '/api/v1', shortBase: 'https://qr2g.it', turnstileSiteKey: siteKey, version } },
+  runtimeConfig: { public: { apiBase: '/api/v1', shortBase: 'https://qr2g.it', turnstileSiteKey: siteKey, version, analytics: Boolean(umamiId) } },
   build: { transpile: ['vuetify', '@smegg99/s99ab', '@material/material-color-utilities'] },
   devServer: { host: '127.0.0.1', port: 5173 },
   features: { inlineStyles: false },
