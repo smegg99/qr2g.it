@@ -26,9 +26,3 @@ func Static() fs.FS {
 	})
 	return staticFS
 }
-
-// Available reports whether a real Nuxt static build has been embedded.
-func Available() bool {
-	info, err := fs.Stat(Static(), "index.html")
-	return err == nil && !info.IsDir()
-}

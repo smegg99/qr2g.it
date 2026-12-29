@@ -6,16 +6,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nicksnyder/go-i18n/v2/i18n"
 
 	"smegg.me/qr2g.it/common/config"
 	"smegg.me/qr2g.it/common/logger"
-	"smegg.me/qr2g.it/common/messages"
 	"smegg.me/qr2g.it/common/ratelimit"
 	"smegg.me/qr2g.it/core/automation"
 	"smegg.me/qr2g.it/core/github"
@@ -36,8 +35,10 @@ type Deps struct {
 	Verifier   *verifier.Verifier
 	GitHub     *github.Client
 	Turnstile  *turnstile.Verifier
-	Ready      func(context.Context) error
-	Version    string
+	// Site holds the generated site; without one only the API answers.
+	Site    fs.FS
+	Ready   func(context.Context) error
+	Version string
 }
 
 // Server is the wired HTTP server.
@@ -56,8 +57,6 @@ type Server struct {
 	requireShorthandTurnstile bool
 	contactEmail              string
 	contactCatchall           string
-	// say renders server-rendered page text in the configured site language.
-	say *i18n.Localizer
 	// coverage caches GitHub's public repository count for GetCoverage.
 	coverage coverageCache
 
@@ -93,7 +92,7 @@ func seconds(n int64) time.Duration {
 // New wires the HTTP server from configuration and domain services.
 func New(base context.Context, deps Deps) (*Server, error) {
 	if deps.Links == nil || deps.Stats == nil || deps.Automation == nil || deps.Policy == nil ||
-		deps.Recorder == nil || deps.Verifier == nil || deps.GitHub == nil || deps.Turnstile == nil {
+		deps.Recorder == nil || deps.Verifier == nil || deps.GitHub == nil || deps.Turnstile == nil || deps.Site == nil {
 		return nil, errors.New("api: missing dependency")
 	}
 	cfg := config.Get()
@@ -124,7 +123,6 @@ func New(base context.Context, deps Deps) (*Server, error) {
 		requireShorthandTurnstile: s.RequireShorthandTurnstile,
 		contactEmail:              strings.TrimSpace(cfg.Contact.Email),
 		contactCatchall:           strings.TrimSpace(cfg.Contact.Catchall),
-		say:                       messages.Localizer(string(cfg.Preferences.Language)),
 
 		createBucket:    ratelimit.NewBucket(perMin(rl.CreatePerMin), burst(rl.CreatePerMin), 30*time.Minute),
 		resolveBucket:   ratelimit.NewBucket(perMin(rl.ResolvePerMin), burst(rl.ResolvePerMin), 10*time.Minute),

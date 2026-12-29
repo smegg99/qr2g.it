@@ -18,6 +18,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/makiuchi-d/gozxing"
@@ -156,6 +157,16 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
+// site is a build in miniature. A page's file is also a possible slug: 404 is one.
+var site = fstest.MapFS{
+	"index.html":      {Data: []byte(`<h1>Home</h1><script>config={turnstileSiteKey:""}</script>`)},
+	"docs.html":       {Data: []byte(`<h1>API</h1>`)},
+	"404.html":        {Data: []byte(`<h1>Page not found</h1>`)},
+	"guide.md":        {Data: []byte("# Guide")},
+	"_nuxt/entry.js":  {Data: []byte("start()")},
+	"_nuxt/entry.css": {Data: []byte("body{}")},
+}
+
 func setup(dir string) *env {
 	logger.Initialize()
 	gh := &fakeGitHub{repos: map[int64]*fakeRepo{
@@ -186,7 +197,7 @@ func setup(dir string) *env {
 	c.Db.Path = filepath.Join(dir, "api.sqlite")
 	c.Db.AutoMigrate = true
 	c.Github = config.GithubConfig{RESTBaseURL: ghServer.URL, UserAgent: "test", APIVersion: "2026-03-10", RequestTimeoutSeconds: 5}
-	c.Turnstile = config.TurnstileConfig{Enabled: true, SecretKey: "real-secret", SiteverifyURL: siteverify.URL, RequestTimeoutSeconds: 5}
+	c.Turnstile = config.TurnstileConfig{Enabled: true, SiteKey: "site-$1-key", SecretKey: "real-secret", SiteverifyURL: siteverify.URL, RequestTimeoutSeconds: 5}
 	c.Verifier = config.VerifierConfig{FreshTTLSeconds: 3600, MaxFailCount: 1, BackoffBaseSeconds: 1, BackoffMaxSeconds: 1, RequestTimeoutSeconds: 5, BatchSize: 10, Concurrency: 1, IntervalSeconds: 60}
 	c.Ratelimit = config.RateLimitConfig{CreatePerMin: 1000, CreatePerDay: 1000, ResolvePerMin: 1000, MissPerMin: 1000,
 		ShorthandPerHour: 1000, GithubPerSec: 1000, GithubBurst: 1000, CleanupSeconds: 600,
@@ -205,7 +216,7 @@ func setup(dir string) *env {
 	checker := policy.NewChecker(policy.Config{FreshTTL: 86400e9, FailureBackoff: 60e9, RefreshCooldown: 300e9}, github.Get(), verifier.Get(), links)
 	tokens := automation.NewService(repositories.NewAutomationRepository(db))
 	server, err := New(ctx, Deps{Links: links, Stats: statsRepo, Automation: tokens, Policy: checker, Recorder: recorder,
-		Verifier: verifier.Get(), GitHub: github.Get(), Turnstile: turnstile.Get(), Ready: datastore.Ping, Version: "test"})
+		Verifier: verifier.Get(), GitHub: github.Get(), Turnstile: turnstile.Get(), Site: site, Ready: datastore.Ping, Version: "test"})
 	must(err)
 	return &env{server: server, gh: gh, links: links, stats: statsRepo, recorder: recorder, checker: checker, automation: tokens}
 }
@@ -679,11 +690,6 @@ func TestCoverage(t *testing.T) {
 func TestRoutingBoundaries(t *testing.T) {
 	expect(t, do(http.MethodGet, "/api/v1/nothing", ""), http.StatusNotFound, "not_found")
 	expect(t, do(http.MethodGet, "/ready", ""), http.StatusOK, "")
-	for _, method := range []string{http.MethodGet, http.MethodHead} {
-		if r := do(method, "/docs", "", "Accept", "text/html"); r.Code != http.StatusOK {
-			t.Fatalf("%s /docs entered the dispatcher: %d", method, r.Code)
-		}
-	}
 	if r := do(http.MethodGet, "/api/v1/openapi.yaml", ""); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), "operationId: renderLinkAsset") {
 		t.Fatalf("contract not served: %d", r.Code)
 	}
@@ -697,5 +703,40 @@ func TestRoutingBoundaries(t *testing.T) {
 	}
 	if inv := do(http.MethodGet, "/smegg99/Goptivum?qr=invert", "", "User-Agent", "curl/8.0").Body.String(); inv == qr.Body.String() || !strings.HasPrefix(inv, " ") {
 		t.Fatal("inverted terminal QR is not inverted")
+	}
+}
+
+func TestSitePages(t *testing.T) {
+	for _, method := range []string{http.MethodGet, http.MethodHead} {
+		for _, page := range []string{"/", "/docs", "/docs?a=1"} {
+			if r := do(method, page, "", "Accept", "text/html"); r.Code != http.StatusOK || !strings.HasPrefix(r.Header().Get("Content-Type"), "text/html") {
+				t.Fatalf("%s %s: %d %s", method, page, r.Code, r.Header().Get("Content-Type"))
+			}
+		}
+	}
+	if home := do(http.MethodGet, "/", "").Body.String(); !strings.Contains(home, "Home") || !strings.Contains(home, `turnstileSiteKey:"site-$1-key"`) {
+		t.Fatalf("home page: %s", home)
+	}
+	if r := do(http.MethodGet, "/docs/?a=1", ""); r.Code != http.StatusMovedPermanently || r.Header().Get("Location") != "/docs?a=1" {
+		t.Fatalf("/docs/: %d %s", r.Code, r.Header().Get("Location"))
+	}
+	if r := do(http.MethodGet, "/_nuxt/entry.js", ""); r.Code != http.StatusOK || !strings.Contains(r.Header().Get("Cache-Control"), "immutable") {
+		t.Fatalf("bundle: %d %s", r.Code, r.Header().Get("Cache-Control"))
+	}
+	if r := do(http.MethodGet, "/guide.md", ""); r.Code != http.StatusOK || r.Body.String() != "# Guide" {
+		t.Fatalf("guide: %d %s", r.Code, r.Body.String())
+	}
+}
+
+func TestMissingAddresses(t *testing.T) {
+	for _, path := range []string{"/nothing", "/nothing/x/y", "/docs/nothing", "/docs.html", "/index.html", "/404", "/_nuxt/nothing.js", "/ZZZZZ"} {
+		r := do(http.MethodGet, path, "", "Accept", "text/html")
+		if r.Code != http.StatusNotFound || !strings.Contains(r.Body.String(), "Page not found") {
+			t.Errorf("%s: %d %s", path, r.Code, r.Body.String())
+		}
+		if r.Header().Get("X-Robots-Tag") != "noindex" || r.Header().Get("Cache-Control") != "no-cache" {
+			t.Errorf("%s: %v", path, r.Header())
+		}
+		expect(t, do(http.MethodGet, path, ""), http.StatusNotFound, "not_found")
 	}
 }

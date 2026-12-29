@@ -3,93 +3,47 @@
 package api
 
 import (
-	"bytes"
 	"encoding/xml"
-	"fmt"
-	"html"
-	"io/fs"
 	"net/http"
-	"regexp"
 	"strings"
 
 	"github.com/gin-gonic/gin"
-
-	"smegg.me/qr2g.it/common/messages"
-	"smegg.me/qr2g.it/internal/frontend"
 )
 
-// pageMeta is what crawlers and link previews read from the initial HTML.
-type pageMeta struct {
-	Title       string
-	Description string
-	NoIndex     bool
-}
+// sitePages are the addresses of the generated pages (web/nuxt.config.ts).
+var sitePages = []string{"/", "/docs"}
 
-var (
-	titleTag       = regexp.MustCompile(`(?s)<title>.*?</title>`)
-	descriptionTag = regexp.MustCompile(`<meta name="description"[^>]*>`)
-)
+// missingPage is generated for addresses with no page or no working link.
+const missingPage = "404.html"
 
-// withMeta replaces the shell's title and adds escaped description, Open Graph and robots tags.
-func withMeta(page []byte, m pageMeta) []byte {
-	var head strings.Builder
-	tag := func(attr, key, value string) {
-		if value != "" {
-			fmt.Fprintf(&head, `<meta %s="%s" content="%s">`, attr, key, html.EscapeString(value))
-		}
+// pageFile is where the build writes a page.
+func pageFile(page string) string {
+	if page == "/" {
+		return "index.html"
 	}
-	tag("name", "description", m.Description)
-	tag("property", "og:title", m.Title)
-	tag("property", "og:description", m.Description)
-	tag("property", "og:site_name", "qr2g.it")
-	if m.NoIndex {
-		tag("name", "robots", "noindex")
-	}
-	if m.Title != "" {
-		page = titleTag.ReplaceAll(page, []byte("<title>"+html.EscapeString(m.Title)+"</title>"))
-	}
-	if m.Description != "" {
-		page = descriptionTag.ReplaceAll(page, nil)
-	}
-	return bytes.Replace(page, []byte("</head>"), []byte(head.String()+"</head>"), 1)
-}
-
-// serveShell answers with the SPA shell, which routes the path on the client.
-func (s *Server) serveShell(c *gin.Context, status int, m pageMeta) bool {
-	if !frontend.Available() {
-		return false
-	}
-	page, err := fs.ReadFile(frontend.Static(), "200.html")
-	if err != nil {
-		return false
-	}
-	page = withMeta(injectFrontendRuntimeConfig("200.html", page), m)
-	c.Header("Cache-Control", "no-cache")
-	if m.NoIndex {
-		c.Header("X-Robots-Tag", "noindex")
-	}
-	c.Data(status, "text/html; charset=utf-8", page)
-	c.Abort()
-	return true
+	return strings.TrimPrefix(page, "/") + ".html"
 }
 
 func acceptsHTML(c *gin.Context) bool {
 	return strings.Contains(c.GetHeader("Accept"), "text/html")
 }
 
-func (s *Server) handleRoot(c *gin.Context) {
-	if s.serveFrontendFile(c, "/") {
+// handlePage serves a generated page at its own address.
+func (s *Server) handlePage(c *gin.Context) {
+	page := c.Request.URL.Path
+	if s.servePage(c, http.StatusOK, pageFile(page)) {
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"service": "qr2g.it", "docs": s.publicBaseURL + "/guide.md"})
+	if page == "/" {
+		c.JSON(http.StatusOK, gin.H{"service": "qr2g.it", "docs": s.publicBaseURL + "/guide.md"})
+		return
+	}
+	c.AbortWithStatus(http.StatusNotFound)
 }
 
-// handleSitePage serves a generated site page or static document by its own route.
-func (s *Server) handleSitePage(c *gin.Context) {
-	if s.serveFrontendFile(c, c.Request.URL.Path) {
-		return
-	}
-	if !s.serveShell(c, http.StatusOK, pageMeta{Title: "qr2g.it", Description: messages.PageDescription(s.say)}) {
+// handleSiteFile serves a static document by its own route.
+func (s *Server) handleSiteFile(c *gin.Context) {
+	if !s.serveFrontendFile(c, c.Request.URL.Path) {
 		c.AbortWithStatus(http.StatusNotFound)
 	}
 }
@@ -113,7 +67,7 @@ type sitemap struct {
 // handleSitemap lists the site pages; nothing else is published.
 func (s *Server) handleSitemap(c *gin.Context) {
 	out := sitemap{XMLNS: "http://www.sitemaps.org/schemas/sitemap/0.9"}
-	for _, p := range []string{"/", "/docs"} {
+	for _, p := range sitePages {
 		out.URLs = append(out.URLs, sitemapURL{Loc: s.publicBaseURL + p})
 	}
 	body, err := xml.Marshal(out)

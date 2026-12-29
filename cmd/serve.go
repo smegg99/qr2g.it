@@ -25,6 +25,7 @@ import (
 	"smegg.me/qr2g.it/core/stats"
 	"smegg.me/qr2g.it/core/turnstile"
 	"smegg.me/qr2g.it/core/verifier"
+	"smegg.me/qr2g.it/internal/frontend"
 )
 
 func newServeCmd() *cobra.Command {
@@ -84,6 +85,7 @@ func serve(parent context.Context) error {
 		Verifier:   verifier.Get(),
 		GitHub:     github.Get(),
 		Turnstile:  turnstile.Get(),
+		Site:       frontend.Static(),
 		Ready:      datastore.Ping,
 		Version:    Version,
 	})

@@ -45,10 +45,13 @@ func (s *Server) handleSlugRedirect(c *gin.Context, raw string) {
 	writeRedirect(c, resolved.CurrentURL)
 }
 
-// serveMissing answers browsers with the site, which explains the state, and other clients with the envelope.
+// serveMissing answers browsers with the missing page, which explains the state, and other clients with the envelope.
 func (s *Server) serveMissing(c *gin.Context, status int) {
-	if acceptsHTML(c) && s.serveShell(c, status, pageMeta{NoIndex: true}) {
-		return
+	if acceptsHTML(c) {
+		c.Header("X-Robots-Tag", "noindex")
+		if s.servePage(c, status, missingPage) {
+			return
+		}
 	}
 	kind := kindNotFound
 	if status == http.StatusGone {

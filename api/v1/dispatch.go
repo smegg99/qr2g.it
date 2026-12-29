@@ -4,6 +4,7 @@ package api
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -43,8 +44,8 @@ func (s *Server) handleNoRoute(c *gin.Context) {
 	}
 
 	path := c.Request.URL.Path
-	if path == "" || path == "/" {
-		s.handleRoot(c)
+	if page := "/" + strings.Trim(path, "/"); slices.Contains(sitePages, page) {
+		redirectPage(c, page)
 		return
 	}
 	if s.serveFrontendFile(c, path) {
@@ -78,6 +79,16 @@ func (s *Server) handleNoRoute(c *gin.Context) {
 		return
 	}
 	s.handleSlugRedirect(c, rest)
+}
+
+// redirectPage sends another way to write a page's address, such as with a
+// trailing slash, to the page, with its query.
+func redirectPage(c *gin.Context, page string) {
+	if query := c.Request.URL.RawQuery; query != "" {
+		page += "?" + query
+	}
+	c.Redirect(http.StatusMovedPermanently, page)
+	c.Abort()
 }
 
 // looksLikeOwnerRepo reports whether path "owner/repo" is plausibly a

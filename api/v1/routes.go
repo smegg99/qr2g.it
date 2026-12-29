@@ -26,14 +26,17 @@ func (s *Server) registerRoutes() {
 		Checks:  []apihealth.Check{{Name: "database", Fn: s.Ready}},
 	})
 
-	e.GET("/", s.handleRoot)
 	e.GET("/robots.txt", s.handleRobots)
 	e.GET("/sitemap.xml", s.handleSitemap)
 	e.GET("/favicon.ico", s.handleFavicon)
 	// Explicit routes keep site pages out of the slug and owner/repo dispatcher.
-	for _, page := range []string{"/docs", "/guide.md", "/llms.txt"} {
-		e.GET(page, s.handleSitePage)
-		e.HEAD(page, s.handleSitePage)
+	for _, page := range sitePages {
+		e.GET(page, s.handlePage)
+		e.HEAD(page, s.handlePage)
+	}
+	for _, file := range []string{"/guide.md", "/llms.txt"} {
+		e.GET(file, s.handleSiteFile)
+		e.HEAD(file, s.handleSiteFile)
 	}
 
 	e.GET("/swagger", func(c *gin.Context) { c.Redirect(http.StatusMovedPermanently, "/swagger/index.html") })
