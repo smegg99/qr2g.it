@@ -16,7 +16,11 @@ install:
     go -C tools/locales mod download
 
 # Run every source, generated-file, test, and build check.
-check: check-fmt vet test test-web lint typecheck check-locales check-generated build
+check: check-fmt vet test test-web lint typecheck check-locales check-generated build check-site
+
+# Check the built site as the binary serves it: pages, metadata, links, redirects and 404s.
+check-site:
+    python3 scripts/check-site.py
 
 # Fail when maintained Go source is not formatted.
 check-fmt:

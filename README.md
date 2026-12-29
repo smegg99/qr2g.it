@@ -1,6 +1,6 @@
 # qr2g.it
 
-Permanent short links and QR codes for public GitHub repositories. A link is tied to the repository's GitHub identity, so its slug survives a rename or transfer. The Go service serves the Nuxt/Vuetify interface and the HTTP API from one listener, with SQLite for persistent data.
+Permanent short links and QR codes for public GitHub repositories. A link is tied to the repository's GitHub identity, so its slug survives a rename or transfer. The Go service serves the Nuxt/Vuetify interface, whose pages are generated as HTML at build time, and the HTTP API from one listener, with SQLite for persistent data.
 
 - Paste `owner/repo`, `github.com/owner/repo`, or a full HTTPS GitHub URL. The result has two steps: the short link with its filtered clicks (total, 30 and 7 days, last click, a 30 day chart), GitHub stars and language stack, then the QR code. The page takes the stack's GitHub colours until the result is closed.
 - Design a QR code, with the qr2g.it fox in the centre by default, and export it as SVG, PNG, or JPG. The server renders previews and downloads from one Go renderer, which the API also uses for presentation, poster, label, and badge presets.
@@ -46,7 +46,7 @@ just build
 just release
 ```
 
-`just check` runs Go formatting, vet, backend tests, frontend tests, lint, typecheck, locale drift and source-key checks, config generation checks, shared-package verification, deployment checks, and the complete build. `just test-race` runs backend tests with the race detector.
+`just check` runs Go formatting, vet, backend tests, frontend tests, lint, typecheck, locale drift and source-key checks, config generation checks, shared-package verification, deployment checks, the complete build, and `just check-site`, which starts the built binary on a free port with a temporary database and checks its pages, metadata, links, redirects and 404 answers. `just test-race` runs backend tests with the race detector.
 
 `VERSION` sets the release version. `just build` builds the frontend from the committed locale bundles, embeds it, and produces `bin/qr2git`. `just release` packages that binary, configuration examples, environment example, version, README, and license into `qr2git-v<VERSION>-linux-amd64.tar.gz`.
 
