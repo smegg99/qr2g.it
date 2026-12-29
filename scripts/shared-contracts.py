@@ -27,7 +27,7 @@ HEADER = (
 
 def module_dir():
     result = subprocess.run(
-        ["go", "list", "-m", "-f", "{{.Dir}}", "github.com/smegg99/s99ab"],
+        ["go", "list", "-m", "-f", "{{.Dir}}", "github.com/smegg99/s99ab/v2"],
         check=True, capture_output=True, text=True, cwd=ROOT,
     )
     path = Path(result.stdout.strip())

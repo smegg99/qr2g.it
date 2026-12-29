@@ -74,13 +74,6 @@ export default defineNuxtConfig({
   },
   // Preserve the shared theme's nested calc() values; cssnano's calc parser rejects them.
   postcss: { plugins: { cssnano: { preset: ['default', { calc: false }] } } },
-  hooks: {
-    // The site has no accounts. On a generated page the layer's session plugin
-    // would hold the start back for an answer from Kratos.
-    'app:resolve'(app) {
-      app.plugins = app.plugins.filter(plugin => !plugin.src.includes('/@smegg99/s99ab/web/plugins/session'))
-    },
-  },
   eslint: { config: { stylistic: true } },
   i18n: {
     strategy: 'no_prefix',

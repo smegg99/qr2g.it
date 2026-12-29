@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"github.com/smegg99/s99ab/api/apierr"
+	"github.com/smegg99/s99ab/v2/api/apierr"
 
 	"smegg.me/qr2g.it/common/logger"
 	"smegg.me/qr2g.it/core/githuburl"

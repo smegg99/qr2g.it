@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/smegg99/s99ab/api/apierr"
+	"github.com/smegg99/s99ab/v2/api/apierr"
 
 	"smegg.me/qr2g.it/api/v1/gen"
 	"smegg.me/qr2g.it/core/render"
