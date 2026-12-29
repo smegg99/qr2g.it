@@ -56,6 +56,7 @@
             append-icon="mdi-arrow-right"
             class="result-step__go"
             :text="t('result.toQr')"
+            data-umami-event="design-qr"
             @click="step = 'qr'"
           />
         </div>

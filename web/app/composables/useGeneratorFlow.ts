@@ -46,7 +46,12 @@ export function useGeneratorFlow() {
     rawUrl.value = value
     announcement.value = ''
     const result = await generator.create(value)
-    if (result) opened(outcome.value === 'created' ? 'created' : 'existing', value)
+    if (result) {
+      const kind = outcome.value === 'created' ? 'created' : 'existing'
+      opened(kind, value)
+      window.umami?.track('generate', { outcome: kind })
+    }
+    else if (generator.error.value) window.umami?.track('generate-failed', { code: generator.error.value.code })
   }
 
   /** Back to the input with the same repository text; the design is kept. */

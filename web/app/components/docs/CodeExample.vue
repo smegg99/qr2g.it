@@ -9,6 +9,7 @@
       size="small"
       :aria-label="t(copied ? 'docs.copied' : 'docs.copy')"
       :title="t(copied ? 'docs.copied' : 'docs.copy')"
+      data-umami-event="copy-command"
       @click="copy"
     />
     <span

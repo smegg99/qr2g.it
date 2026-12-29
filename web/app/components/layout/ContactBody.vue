@@ -35,6 +35,7 @@
         :aria-hidden="email ? undefined : 'true'"
         :aria-label="t('contact.copy')"
         :title="copied ? t('contact.copied') : t('contact.copy')"
+        data-umami-event="contact-copy"
         @click="copy(email)"
       />
     </div>

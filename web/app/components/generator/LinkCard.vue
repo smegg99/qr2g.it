@@ -8,6 +8,7 @@
         class="display__slug"
         :aria-label="`${t('result.copy')}: ${link.url}`"
         :title="t('result.copy')"
+        data-umami-event="copy-link"
         @click="copy(link.url)"
       >
         <span class="display__host">{{ parts.host }}/</span>
@@ -23,6 +24,7 @@
         :prepend-icon="copied ? 'mdi-check' : 'mdi-content-copy'"
         variant="flat"
         class="display__copy"
+        data-umami-event="copy-link"
         @click="copy(link.url)"
       >
         {{ copied ? t('result.copied') : t('result.copy') }}
@@ -35,6 +37,7 @@
         variant="outlined"
         :aria-label="t('result.openShort')"
         :title="t('result.openShort')"
+        data-umami-event="open-link"
       />
     </div>
     <LinkStats
@@ -50,6 +53,7 @@
           rel="noopener"
           class="display__repo"
           :aria-label="`${t('result.openRepo')}: ${link.currentFullName}`"
+          data-umami-event="open-repository"
         >
           <v-icon
             icon="mdi-github"

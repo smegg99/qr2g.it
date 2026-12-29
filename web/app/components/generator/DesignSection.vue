@@ -40,6 +40,8 @@
             :disabled="!formats.includes(format) || (!!pending && pending !== format)"
             :loading="pending === format"
             :title="t('exporter.download', { format: format.toUpperCase() })"
+            data-umami-event="download"
+            :data-umami-event-format="format"
             @click="download(format)"
           >
             {{ format.toUpperCase() }}
@@ -51,6 +53,7 @@
           :color="designCopied ? 'success' : undefined"
           class="design__share"
           :title="t('exporter.designLinkNote')"
+          data-umami-event="copy-design"
           @click="copyDesign(designUrl)"
         >
           {{ designCopied ? t('exporter.copiedDesign') : t('exporter.copyDesign') }}

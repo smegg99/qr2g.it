@@ -31,6 +31,7 @@
           variant="text"
           :aria-label="t('header.contact')"
           :title="t('header.contact')"
+          data-umami-event="contact"
           @click="contactOpen = true"
         />
       </nav>
@@ -43,6 +44,8 @@
         class="header-lang"
         :aria-label="t('header.language')"
         :title="t('header.language')"
+        data-umami-event="locale-switch"
+        :data-umami-event-to="locale === 'en' ? 'pl' : 'en'"
         @click="cycleLocale"
       >
         {{ locale === 'en' ? 'EN' : 'PL' }}
@@ -52,6 +55,7 @@
         variant="text"
         :aria-label="themeLabel"
         :title="themeLabel"
+        data-umami-event="theme-toggle"
         @click="cycleTheme"
       />
       <v-btn
@@ -59,6 +63,7 @@
         variant="text"
         :aria-label="t('header.help')"
         :title="t('header.help')"
+        data-umami-event="help"
         @click="helpOpen = true"
       />
       <span
@@ -73,6 +78,7 @@
         rel="noopener noreferrer"
         :aria-label="t('header.repository')"
         :title="t('header.repository')"
+        data-umami-event="github"
       />
       <v-btn
         icon="mdi-linkedin"
@@ -82,6 +88,7 @@
         rel="noopener noreferrer"
         aria-label="LinkedIn"
         title="LinkedIn"
+        data-umami-event="linkedin"
       />
       <v-btn
         :icon="AuthorMark"
@@ -92,6 +99,7 @@
         rel="noopener"
         :aria-label="t('header.authorSite')"
         :title="t('header.authorSite')"
+        data-umami-event="author"
       />
     </div>
   </header>

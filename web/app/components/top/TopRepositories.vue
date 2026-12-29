@@ -24,6 +24,7 @@
           rel="noopener"
           class="top__name"
           :title="item.description || item.fullName"
+          data-umami-event="top-repository"
         >
           <span class="top__owner">{{ owner(item.fullName) }}/</span><strong>{{ name(item.fullName) }}</strong>
         </a>
